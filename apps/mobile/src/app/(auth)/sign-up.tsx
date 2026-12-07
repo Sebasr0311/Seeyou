@@ -1,5 +1,6 @@
-import { Check, Lock, Mail, UserRound } from 'lucide-react-native';
-import { useState } from 'react';
+import { router } from 'expo-router';
+import { Check, Lock, Mail, MailCheck, UserRound } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { env } from '@/core/config/env';
 import { useStrings } from '@/core/i18n/i18n';
@@ -9,7 +10,10 @@ import { supabase } from '@/core/supabase/client';
 import { authErrorKey, signUpErrorKey, authRedirect } from '@/features/auth/auth-links';
 import { authStrings } from '@/features/auth/strings';
 import { fieldErrors, signUpSchema } from '@/features/auth/validation';
-import { Button, haptic, Screen, Section, Text, TextField, toast } from '@/shared/ui';
+import { Button, EmptyState, haptic, Screen, Section, Text, TextField, toast } from '@/shared/ui';
+
+/** Supabase allows one confirmation email per address per minute. */
+const RESEND_COOLDOWN_S = 60;
 
 function Check1({
   checked,
@@ -65,6 +69,34 @@ export default function SignUp() {
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<string, true>>>({});
   const [busy, setBusy] = useState(false);
+  /** Set once the confirmation email is sent: the form is replaced so it can't be resubmitted. */
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown]);
+
+  const resend = async () => {
+    if (!sentTo || cooldown > 0 || busy) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: sentTo,
+        options: { emailRedirectTo: authRedirect('home') },
+      });
+      if (error) toast.error(t(signUpErrorKey(authErrorKey(error))));
+      else toast.success(t('resent'));
+      setCooldown(RESEND_COOLDOWN_S);
+    } catch {
+      toast.error(t('errGeneric'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const submit = async () => {
     if (!env.isConfigured) return toast.error(t('errNotConfigured'));
@@ -86,13 +118,45 @@ export default function SignUp() {
       });
       // Never reveal whether the email is already registered.
       if (error) toast.error(t(signUpErrorKey(authErrorKey(error))));
-      else if (!res.session) toast.info(t('checkEmail'));
+      else if (!res.session) {
+        setSentTo(data.email);
+        setCooldown(RESEND_COOLDOWN_S);
+      }
     } catch {
       toast.error(t('errGeneric'));
     } finally {
       setBusy(false);
     }
   };
+
+  if (sentTo) {
+    return (
+      <Screen nav="back" testID="signup-check-email">
+        <EmptyState
+          icon={MailCheck}
+          title={t('checkEmailTitle')}
+          body={t('checkEmailBody', { email: sentTo })}
+          action={
+            <View style={{ gap: spacing.md }}>
+              <Button
+                testID="signup-go-sign-in"
+                label={t('backToSignIn')}
+                onPress={() => router.replace({ pathname: '/(auth)/sign-in', params: { email: sentTo } })}
+              />
+              <Button
+                testID="signup-resend"
+                variant="ghost"
+                label={cooldown > 0 ? t('resendIn', { seconds: cooldown }) : t('resend')}
+                disabled={cooldown > 0}
+                loading={busy}
+                onPress={resend}
+              />
+            </View>
+          }
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen nav="back" title={t('signUpTitle')} subtitle={t('signUpSubtitle')}>

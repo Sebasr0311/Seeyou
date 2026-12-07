@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Lock, Mail } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -14,7 +14,8 @@ import { Button, Screen, Section, TextField, toast } from '@/shared/ui';
 /** S02/S03 — Sign in + non-enumerating password recovery. */
 export default function SignIn() {
   const t = useStrings(authStrings);
-  const [email, setEmail] = useState('');
+  const params = useLocalSearchParams<{ email?: string }>();
+  const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Partial<Record<string, true>>>({});
   const [busy, setBusy] = useState(false);

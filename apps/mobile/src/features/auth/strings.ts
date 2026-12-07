@@ -38,7 +38,14 @@ export const authStrings = {
     passwordUpdated: 'Contraseña actualizada.',
     verifying: 'Verificando el enlace…',
     linkInvalid: 'El enlace no es válido o ya expiró',
-    linkInvalidBody: 'Pide un enlace nuevo desde la pantalla de inicio de sesión.',
+    linkInvalidBody:
+      'Si ya confirmaste tu correo, inicia sesión con tu correo y contraseña. El enlace solo funciona una vez y en el teléfono donde creaste la cuenta.',
+    checkEmailTitle: 'Revisa tu correo',
+    checkEmailBody:
+      'Te enviamos un enlace a {email}. Ábrelo en este teléfono para entrar directo, o confírmalo y luego inicia sesión. Si no aparece, mira en spam.',
+    resend: 'Reenviar correo',
+    resendIn: 'Reenviar en {seconds} s',
+    resent: 'Te enviamos otro correo.',
     backToSignIn: 'Ir a iniciar sesión',
     emailConfirmed: 'Correo confirmado. ¡Bienvenido!',
     terms: 'Términos',
@@ -83,7 +90,14 @@ export const authStrings = {
     passwordUpdated: 'Password updated.',
     verifying: 'Checking the link…',
     linkInvalid: 'This link is invalid or has expired',
-    linkInvalidBody: 'Request a new link from the sign-in screen.',
+    linkInvalidBody:
+      'If you already confirmed your email, sign in with your email and password. Links work only once, on the phone where you signed up.',
+    checkEmailTitle: 'Check your inbox',
+    checkEmailBody:
+      'We sent a link to {email}. Open it on this phone to go straight in, or confirm it and then sign in. Check spam if you cannot find it.',
+    resend: 'Resend email',
+    resendIn: 'Resend in {seconds} s',
+    resent: 'We sent you another email.',
     backToSignIn: 'Go to sign in',
     emailConfirmed: 'Email confirmed. Welcome!',
     terms: 'Terms',

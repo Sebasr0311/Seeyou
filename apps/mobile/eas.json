@@ -11,14 +11,16 @@
       },
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://scmfspifcbpzlboaopbe.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_yfusMlCmNZqKECOKdG-3kg_V8uHmOl3"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_yfusMlCmNZqKECOKdG-3kg_V8uHmOl3",
+        "EXPO_PUBLIC_SUPPORT_EMAIL": "juanrinconfarelo@gmail.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://scmfspifcbpzlboaopbe.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_yfusMlCmNZqKECOKdG-3kg_V8uHmOl3"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_yfusMlCmNZqKECOKdG-3kg_V8uHmOl3",
+        "EXPO_PUBLIC_SUPPORT_EMAIL": "juanrinconfarelo@gmail.com"
       }
     }
   },

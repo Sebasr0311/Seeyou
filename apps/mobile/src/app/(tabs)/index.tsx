@@ -253,7 +253,7 @@ export default function MapScreen() {
         {me.isSuccess && audience.isSuccess ? (
           <Animated.View entering={FadeInDown.delay(80).springify().damping(18)} style={styles.statusWrap}>
             <PressableScale
-              onPress={() => (paused ? resume.mutate(undefined) : router.push('/privacy'))}
+              onPress={() => (paused ? resume.mutate(undefined) : router.push(isSource ? '/privacy' : '/devices'))}
               accessibilityRole="button"
               accessibilityLabel={paused ? `${statusLabel}. ${t('resume')}` : statusLabel}
               style={[

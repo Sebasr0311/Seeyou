@@ -6,6 +6,7 @@ export { IconButton } from './IconButton';
 export { ListRow } from './ListRow';
 export { haptic, PressableScale } from './PressableScale';
 export { Screen, Section } from './Screen';
+export { ChoiceList, type Choice } from './ChoiceList';
 export { Segmented, type SegmentOption } from './Segmented';
 export { Text } from './Text';
 export { TextField } from './TextField';

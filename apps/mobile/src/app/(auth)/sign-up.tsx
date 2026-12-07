@@ -8,8 +8,9 @@ import { useAppTheme } from '@/core/theme/theme';
 import { radius, spacing } from '@/core/theme/tokens';
 import { supabase } from '@/core/supabase/client';
 import { authErrorKey, signUpErrorKey, authRedirect } from '@/features/auth/auth-links';
+import { PasswordRules } from '@/features/auth/components/PasswordRules';
 import { authStrings } from '@/features/auth/strings';
-import { fieldErrors, signUpSchema } from '@/features/auth/validation';
+import { fieldErrors, passwordSchema, signUpSchema } from '@/features/auth/validation';
 import { Button, EmptyState, haptic, Screen, Section, Text, TextField, toast } from '@/shared/ui';
 
 /** Supabase allows one confirmation email per address per minute. */
@@ -98,6 +99,14 @@ export default function SignUp() {
     }
   };
 
+  /** Fixing a field clears its error right away instead of waiting for the next submit. */
+  const clear = (field: string) =>
+    setErrors((e) => {
+      if (!e[field]) return e;
+      const { [field]: _, ...rest } = e;
+      return rest;
+    });
+
   const submit = async () => {
     if (!env.isConfigured) return toast.error(t('errNotConfigured'));
     const input = { name, email, password, adult, terms };
@@ -168,7 +177,10 @@ export default function SignUp() {
             placeholder={t('namePlaceholder')}
             icon={UserRound}
             value={name}
-            onChangeText={setName}
+            onChangeText={(v) => {
+              setName(v);
+              clear('name');
+            }}
             maxLength={40}
             autoComplete="name"
             error={errors.name ? t('errName') : null}
@@ -178,7 +190,10 @@ export default function SignUp() {
             label={t('email')}
             icon={Mail}
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(v) => {
+              setEmail(v);
+              clear('email');
+            }}
             autoCapitalize="none"
             autoComplete="email"
             keyboardType="email-address"
@@ -189,25 +204,34 @@ export default function SignUp() {
             label={t('password')}
             icon={Lock}
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(v) => {
+              setPassword(v);
+              if (passwordSchema.safeParse(v).success) clear('password');
+            }}
             secureTextEntry
             autoComplete="new-password"
             textContentType="newPassword"
-            hint={t('passwordHint')}
             error={errors.password ? t('errPassword') : null}
+            footer={<PasswordRules password={password} showErrors={!!errors.password} />}
           />
           <View style={{ gap: spacing.md }}>
             <Check1
               testID="signup-adult"
               checked={adult}
-              onToggle={() => setAdult((v) => !v)}
+              onToggle={() => {
+                setAdult((v) => !v);
+                clear('adult');
+              }}
               label={t('ageConfirm')}
               error={!!errors.adult}
             />
             <Check1
               testID="signup-terms"
               checked={terms}
-              onToggle={() => setTerms((v) => !v)}
+              onToggle={() => {
+                setTerms((v) => !v);
+                clear('terms');
+              }}
               label={t('termsConfirm')}
               error={!!errors.terms}
             />
@@ -217,12 +241,16 @@ export default function SignUp() {
               </Text>
             ) : null}
             <View style={{ flexDirection: 'row', gap: spacing.lg }}>
-              <Text variant="caption" tone="accent" onPress={() => Linking.openURL('https://seeyou.app/terms')}>
-                {t('terms')}
-              </Text>
-              <Text variant="caption" tone="accent" onPress={() => Linking.openURL('https://seeyou.app/privacy')}>
-                {t('privacy')}
-              </Text>
+              {env.termsUrl ? (
+                <Text variant="caption" tone="accent" onPress={() => void Linking.openURL(env.termsUrl)}>
+                  {t('terms')}
+                </Text>
+              ) : null}
+              {env.privacyUrl ? (
+                <Text variant="caption" tone="accent" onPress={() => void Linking.openURL(env.privacyUrl)}>
+                  {t('privacy')}
+                </Text>
+              ) : null}
             </View>
           </View>
           <Button testID="signup-submit" label={t('signUp')} onPress={submit} loading={busy} />

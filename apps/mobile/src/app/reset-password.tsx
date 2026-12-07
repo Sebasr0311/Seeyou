@@ -7,6 +7,7 @@ import { supabase } from '@/core/supabase/client';
 import { spacing } from '@/core/theme/tokens';
 import { authErrorKey, signUpErrorKey } from '@/features/auth/auth-links';
 import { useSession } from '@/features/auth/session-store';
+import { PasswordRules } from '@/features/auth/components/PasswordRules';
 import { authStrings } from '@/features/auth/strings';
 import { passwordSchema } from '@/features/auth/validation';
 import { Button, EmptyState, Screen, Section, TextField, toast } from '@/shared/ui';
@@ -70,8 +71,8 @@ export default function ResetPassword() {
             secureTextEntry
             autoComplete="new-password"
             textContentType="newPassword"
-            hint={t('passwordHint')}
             error={error ? t('errPassword') : null}
+            footer={<PasswordRules password={password} showErrors={error} />}
             onSubmitEditing={save}
             returnKeyType="done"
           />

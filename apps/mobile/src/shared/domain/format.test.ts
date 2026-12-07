@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   extractInviteCode,
+  formatClock,
   formatDistance,
   formatDuration,
   formatRelativeTime,
@@ -68,5 +69,13 @@ describe('invite codes', () => {
     expect(extractInviteCode('seeyou://join/ABCDEFGH23')).toBe('ABCDEFGH23');
     expect(extractInviteCode('abcde-fgh23')).toBe('ABCDEFGH23');
     expect(extractInviteCode('https://evil.example/whatever')).toBeNull();
+  });
+});
+
+describe('formatClock', () => {
+  it('never contains a breakable space (keeps "p. m." with the time)', () => {
+    const s = formatClock(Date.UTC(2026, 11, 6, 23, 21), 'es-CO');
+    expect(s).not.toMatch(/[  ]/);
+    expect(s).toMatch(/\d/);
   });
 });

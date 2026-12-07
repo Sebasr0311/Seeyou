@@ -44,9 +44,13 @@ export const NotificationRow = memo(function NotificationRow({ item }: { item: A
   const Icon = kind.icon;
   const actionable = item.type === 'sos' || item.type === 'sos_ack' || item.type === 'geofence_request';
   const timestamp = Date.parse(item.created_at);
-  const time = Number.isFinite(timestamp)
-    ? `${new Date(timestamp).toLocaleDateString(localeTag(lang), { month: 'short', day: 'numeric' })} · ${formatClock(timestamp)}`
-    : t('unknownDate');
+  // Rows are grouped by day, so today's rows only need the time.
+  const isToday = Number.isFinite(timestamp) && new Date(timestamp).toDateString() === new Date().toDateString();
+  const time = !Number.isFinite(timestamp)
+    ? t('unknownDate')
+    : isToday
+      ? formatClock(timestamp)
+      : `${new Date(timestamp).toLocaleDateString(localeTag(lang), { month: 'short', day: 'numeric' })} · ${formatClock(timestamp)}`;
   const open = () => {
     if (item.type === 'geofence_request') {
       router.push('/(tabs)/places');

@@ -1,4 +1,5 @@
 import { Alert, Linking, StyleSheet, View } from 'react-native';
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import {
   Bell,
@@ -18,6 +19,7 @@ import {
   Users,
 } from 'lucide-react-native';
 import { api } from '@/core/api/api';
+import { env } from '@/core/config/env';
 import { useApiMutation, useCircles, useMe } from '@/core/api/hooks';
 import { useStrings } from '@/core/i18n/i18n';
 import { qk } from '@/core/query/query-client';
@@ -79,9 +81,12 @@ export default function ProfileScreen() {
                 tone={paused ? 'warning' : 'primary'}
               />
               <Text tone="secondary">{t('pauseBody')}</Text>
-              <Text variant="footnote" tone="secondary">
-                {t(me.data.settings.history_enabled ? 'historyOn' : 'historyOff')}
-              </Text>
+              {/* Only worth saying when history is on: pausing sharing does not stop it. */}
+              {me.data.settings.history_enabled ? (
+                <Text variant="footnote" tone="secondary">
+                  {t('historyOn')}
+                </Text>
+              ) : null}
               <Button
                 label={t(paused ? 'resume' : 'pause')}
                 icon={paused ? Play : Pause}
@@ -165,13 +170,21 @@ export default function ProfileScreen() {
           <ListRow title={t('devices')} icon={Smartphone} chevron onPress={() => router.push('/devices')} divider />
           <ListRow title={t('diagnostics')} icon={MapPin} chevron onPress={() => router.push('/diagnostics')} divider />
           <ListRow title={t('settings')} icon={Settings} chevron onPress={() => router.push('/settings')} divider />
-          <ListRow title={t('data')} icon={Database} chevron onPress={() => router.push('/data')} divider />
           <ListRow
-            title={t('help')}
-            icon={CircleHelp}
+            title={t('data')}
+            icon={Database}
             chevron
-            onPress={() => void Linking.openURL('mailto:support@seeyou.app').catch(feedback)}
+            onPress={() => router.push('/data')}
+            divider={!!env.supportEmail}
           />
+          {env.supportEmail ? (
+            <ListRow
+              title={t('help')}
+              icon={CircleHelp}
+              chevron
+              onPress={() => void Linking.openURL(`mailto:${env.supportEmail}`).catch(feedback)}
+            />
+          ) : null}
         </Card>
       </Section>
       <Section>
@@ -184,6 +197,9 @@ export default function ProfileScreen() {
           onPress={confirmSignOut}
           style={{ borderColor: colors.border, borderWidth: 1 }}
         />
+        <Text variant="caption" tone="tertiary" align="center" style={{ marginTop: spacing.lg }}>
+          {t('version', { version: Constants.expoConfig?.version ?? '—' })}
+        </Text>
       </Section>
     </Screen>
   );

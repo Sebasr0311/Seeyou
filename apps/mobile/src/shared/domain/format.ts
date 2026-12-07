@@ -59,7 +59,10 @@ export function setClockLocale(locale: string): void {
 }
 
 export function formatClock(ts: number, locale: string = clockLocale): string {
-  return new Date(ts).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+  // Non-breaking spaces keep "11:21 p. m." on one line instead of wrapping as "11:21 p." / "m.".
+  return new Date(ts)
+    .toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
+    .replace(/[ \u202f]/g, '\u00a0');
 }
 
 export function initials(name: string): string {

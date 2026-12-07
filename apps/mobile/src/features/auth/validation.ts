@@ -8,6 +8,14 @@ export const passwordSchema = z
   .max(128)
   .regex(/[A-Za-z]/)
   .regex(/\d/);
+export type PasswordRule = 'length' | 'letter' | 'digit';
+export const PASSWORD_MIN = 10;
+
+/** Which password rules a candidate meets, in display order (mirrors passwordSchema and the server policy). */
+export function passwordChecks(pw: string): Record<PasswordRule, boolean> {
+  return { length: pw.length >= PASSWORD_MIN, letter: /[A-Za-z]/.test(pw), digit: /\d/.test(pw) };
+}
+
 export const displayNameSchema = z.string().trim().min(1).max(40);
 
 export const signInSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) });

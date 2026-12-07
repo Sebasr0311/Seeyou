@@ -16,4 +16,11 @@ export const env = {
   mapStyleDark: process.env.EXPO_PUBLIC_MAP_STYLE_DARK ?? 'https://tiles.openfreemap.org/styles/dark',
   inviteBaseUrl: process.env.EXPO_PUBLIC_INVITE_BASE_URL ?? 'seeyou://join',
   policyVersion: '2026-12',
+  /**
+   * Legal pages and support inbox. The seeyou.app domain is not ours, so these come
+   * from the build profile; an empty URL hides the link instead of opening a stranger's site.
+   */
+  privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? '',
+  termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? '',
+  supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? '',
 } as const;

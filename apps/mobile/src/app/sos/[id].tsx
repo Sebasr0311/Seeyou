@@ -15,7 +15,7 @@ import { safetyError } from '@/features/safety/feedback';
 import { SosMap } from '@/features/safety/SosMap';
 import { validSosPoint } from '@/features/safety/sos-geometry';
 import { safetyStrings } from '@/features/safety/strings';
-import { formatDistance } from '@/shared/domain/format';
+import { formatClock, formatDistance } from '@/shared/domain/format';
 import { Avatar, Badge, Button, Card, EmptyState, ListRow, Screen, Section, Skeleton, Text, toast } from '@/shared/ui';
 
 const Params = z.object({ id: z.string().uuid() });
@@ -123,7 +123,9 @@ export default function SosDetailScreen() {
               }
             />
             <Text tone="secondary" variant="footnote">
-              {t('started', { time: new Date(alert.started_at).toLocaleString(localeTag(lang)) })}
+              {t('started', {
+                time: `${new Date(alert.started_at).toLocaleDateString(localeTag(lang), { month: 'short', day: 'numeric' })} · ${formatClock(Date.parse(alert.started_at), localeTag(lang))}`,
+              })}
             </Text>
             <Text variant="bodyStrong">{t('location')}</Text>
             {point ? (

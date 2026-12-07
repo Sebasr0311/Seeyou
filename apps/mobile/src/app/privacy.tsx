@@ -4,6 +4,7 @@ import { ShieldCheck, Pause, ShieldOff } from 'lucide-react-native';
 import { api } from '@/core/api/api';
 import { useApiMutation, useAudience, useMe } from '@/core/api/hooks';
 import { localeTag, useLang, useStrings } from '@/core/i18n/i18n';
+import { formatClock } from '@/shared/domain/format';
 import { qk } from '@/core/query/query-client';
 import { spacing } from '@/core/theme/tokens';
 import { Avatar, Badge, Button, Card, EmptyState, ListRow, Screen, Section, Skeleton, Text, toast } from '@/shared/ui';
@@ -98,10 +99,7 @@ export default function PrivacyScreen() {
               <Text variant="footnote" tone="secondary">
                 {item.expires_at
                   ? t('until', {
-                      time: new Date(item.expires_at).toLocaleTimeString(localeTag(lang), {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      }),
+                      time: formatClock(Date.parse(item.expires_at), localeTag(lang)),
                     })
                   : t('indefinitely')}
               </Text>

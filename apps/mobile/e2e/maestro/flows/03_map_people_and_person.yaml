@@ -1,0 +1,27 @@
+appId: app.seeyou.mobile
+name: Map shows the seeded contact; People tab opens the person and the share editor
+---
+- runFlow: ../subflows/login.yaml
+# Map: Beto shares a live location with Ana (seed.mjs).
+- extendedWaitUntil:
+    visible: "Beto E2E"
+    timeout: 20000
+- tapOn: "Beto E2E"
+- assertVisible: "(Cómo llegar|Directions)"
+- tapOn: "(Perfil|Profile)"
+- assertVisible: "(Ver en el mapa|View on map)"
+- tapOn:
+    id: screen-nav
+# People tab
+- tapOn:
+    id: tab-people
+- assertVisible: "Beto E2E"
+- tapOn: "Beto E2E"
+- tapOn: "(Compartir mi ubicación|Share my location)"
+- assertVisible:
+    id: share-scope
+- tapOn:
+    id: share-scope-approximate
+- tapOn:
+    id: share-save
+- assertVisible: "(Permisos actualizados|Permissions updated)"

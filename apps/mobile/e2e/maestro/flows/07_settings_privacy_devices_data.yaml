@@ -1,0 +1,52 @@
+appId: app.seeyou.mobile
+name: Settings (theme, language, units), privacy, devices, diagnostics and data export
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: tab-profile
+- scrollUntilVisible:
+    element: "(Configuración|Settings)"
+- tapOn: "(Configuración|Settings)"
+- tapOn:
+    id: settings-theme-dark
+- tapOn:
+    id: settings-language-en
+- assertVisible: "Settings"
+- tapOn:
+    id: settings-units-imperial
+- tapOn:
+    id: settings-language-es
+- tapOn:
+    id: settings-theme-system
+- tapOn:
+    id: screen-nav
+- scrollUntilVisible:
+    element: "(Privacidad|Privacy) — .*"
+- tapOn: "(Privacidad|Privacy) — .*"
+- assertVisible:
+    id: privacy-screen
+- tapOn:
+    id: screen-nav
+- scrollUntilVisible:
+    element: "(Dispositivos y sesiones|Devices & sessions)"
+- tapOn: "(Dispositivos y sesiones|Devices & sessions)"
+- assertVisible:
+    id: devices-screen
+- tapOn:
+    id: screen-nav
+- scrollUntilVisible:
+    element: "(Diagnóstico de ubicación|Location diagnostics)"
+- tapOn: "(Diagnóstico de ubicación|Location diagnostics)"
+- assertVisible:
+    id: diagnostics-screen
+- tapOn:
+    id: screen-nav
+- scrollUntilVisible:
+    element: "(Tus datos|Your data)"
+- tapOn: "(Tus datos|Your data)"
+- tapOn:
+    id: data-export
+# The OS share sheet opens: close it.
+- back
+- assertVisible:
+    id: data-screen

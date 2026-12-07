@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+supabase/.branches/
+supabase/.temp/
+apps/mobile/android/
+apps/mobile/ios/
+
+# Local agent/tool caches
+.atl/
+.impeccable/

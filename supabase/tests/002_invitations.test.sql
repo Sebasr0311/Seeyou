@@ -1,0 +1,38 @@
+begin;
+\ir _support/setup.inc
+select plan(15);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}';
+select test_helpers.save('inv', public.create_invitation());
+select ok((test_helpers.load('inv')->>'code') ~ '^[A-Z2-9]{5}-[A-Z2-9]{5}$', 'Create returns ten-character code');
+select throws_ok($$select public.accept_invitation(test_helpers.load('inv')->>'code')$$, 'P0001', 'invitation_invalid', 'Self acceptance rejected');
+select throws_ok($$select public.preview_invitation(test_helpers.load('inv')->>'code')$$, 'P0001', 'invitation_invalid', 'Self preview rejected');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}';
+select is(public.preview_invitation(test_helpers.load('inv')->>'code')->>'issuer_id', '00000000-0000-0000-0000-000000000001', 'B can preview issuer');
+select test_helpers.save('accepted', public.accept_invitation(test_helpers.load('inv')->>'code'));
+select is(public.accept_invitation(test_helpers.load('inv')->>'code'), test_helpers.load('accepted'), 'Same acceptor replay is idempotent');
+select is((select count(*) from public.relationships where state='active'), 1::bigint, 'One active relationship');
+select is((select count(*) from public.sharing_grants), 0::bigint, 'Acceptance does not imply sharing');
+select throws_ok($$select public.preview_invitation(test_helpers.load('inv')->>'code')$$, 'P0001', 'invitation_invalid', 'Redeemed code not previewable');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated"}';
+select throws_ok($$select public.accept_invitation(test_helpers.load('inv')->>'code')$$, 'P0001', 'invitation_invalid', 'Single-use code rejects another acceptor');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}';
+select test_helpers.save('expired',public.create_invitation());
+reset role;
+update public.invitations set created_at=now()-interval '1 hour', expires_at=now()-interval '1 minute'
+  where id=(test_helpers.load('expired')->>'id')::uuid;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}';
+select throws_ok($$select public.accept_invitation(test_helpers.load('expired')->>'code')$$, 'P0001', 'invitation_invalid', 'Expired code rejected');
+select throws_ok($$select public.preview_invitation(test_helpers.load('expired')->>'code')$$, 'P0001', 'invitation_invalid', 'Expired preview rejected');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}';
+select test_helpers.save('blocked_code',public.create_invitation());
+select public.set_sharing_grant('00000000-0000-0000-0000-000000000002','precise',true,true,true,true,null);
+select public.block_user('00000000-0000-0000-0000-000000000002');
+select is((select count(*) from public.relationships where state='active'), 0::bigint, 'Block removes active relationship');
+select is((select count(*) from public.sharing_grants where status='active'), 0::bigint, 'Block revokes sharing grants');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}';
+select throws_ok($$select public.accept_invitation(test_helpers.load('blocked_code')->>'code')$$, 'P0001', 'invitation_invalid', 'Block invalidates pending invitation');
+select throws_ok($$select public.accept_invitation(test_helpers.load('inv')->>'code')$$, 'P0001', 'invitation_invalid', 'Block defeats redeemed-code replay');
+select * from finish();
+rollback;

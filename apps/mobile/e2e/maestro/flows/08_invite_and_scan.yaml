@@ -1,0 +1,37 @@
+appId: app.seeyou.mobile
+name: Invitation code is shown; a bad manual code is rejected; a valid code opens the preview
+env:
+  JOIN_CODE: ""
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: tab-people
+- tapOn: "(Invitar|Invite)"
+- extendedWaitUntil:
+    visible:
+      id: invite-code
+    timeout: 10000
+- assertVisible:
+    id: invite-share
+- tapOn:
+    id: screen-nav
+- tapOn: "(Escanear código|Scan code)"
+- tapOn:
+    id: scan-code-input
+- inputText: "!!!!!!!!!!!"
+- hideKeyboard
+- tapOn:
+    id: scan-continue
+- assertVisible: "(Ese código no es válido|That code isn't valid)"
+- runFlow:
+    when:
+      true: ${JOIN_CODE != ""}
+    commands:
+      - tapOn:
+          id: scan-code-input
+      - eraseText: 20
+      - inputText: ${JOIN_CODE}
+      - tapOn:
+          id: scan-continue
+      - assertVisible:
+          id: join-accept

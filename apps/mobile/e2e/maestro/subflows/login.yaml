@@ -1,0 +1,36 @@
+appId: app.seeyou.mobile
+env:
+  EMAIL: ana@e2e.test
+  PASSWORD: SeeyouE2E2026
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn:
+    id: welcome-signin
+- tapOn:
+    id: signin-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: signin-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: signin-submit
+# Onboarding: explain each permission, skip the OS prompts in automation.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-continue
+    timeout: 15000
+- tapOn:
+    id: onboarding-continue
+- repeat:
+    times: 4
+    commands:
+      - tapOn:
+          id: onboarding-skip
+- extendedWaitUntil:
+    visible:
+      id: tab-index
+    timeout: 15000
+- runFlow: dismiss-system-dialogs.yaml

@@ -1,0 +1,31 @@
+appId: app.seeyou.mobile
+name: Configure emergency contacts, start the SOS countdown and cancel before sending
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: tab-profile
+- tapOn:
+    id: profile-sos
+- runFlow:
+    when:
+      visible:
+        id: sos-configure-contacts
+    commands:
+      - tapOn:
+          id: sos-configure-contacts
+      - tapOn: "Beto E2E"
+      - tapOn:
+          id: emergency-contacts-save
+- assertVisible:
+    id: sos-start-countdown
+- tapOn:
+    id: sos-start-countdown
+- assertVisible:
+    id: sos-cancel-countdown
+- tapOn:
+    id: sos-cancel-countdown
+# Cancelled in time: nothing was sent.
+- assertVisible:
+    id: sos-start-countdown
+- assertNotVisible:
+    id: sos-view-alert

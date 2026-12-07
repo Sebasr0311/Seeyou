@@ -1,0 +1,21 @@
+appId: app.seeyou.mobile
+name: Pause / resume sharing and sign out cleanly
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: tab-profile
+- tapOn:
+    id: profile-pause-sharing
+- assertVisible: "(Reanudar ubicación compartida|Resume sharing)"
+- tapOn:
+    id: profile-pause-sharing
+- scrollUntilVisible:
+    element:
+      id: profile-sign-out
+- tapOn:
+    id: profile-sign-out
+- tapOn: "(CERRAR SESIÓN|Cerrar sesión|SIGN OUT|Sign out)"
+- extendedWaitUntil:
+    visible:
+      id: welcome-signin
+    timeout: 10000

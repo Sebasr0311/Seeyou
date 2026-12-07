@@ -1,0 +1,32 @@
+appId: app.seeyou.mobile
+name: Sign-up validates every field before calling the server
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- assertVisible:
+    id: welcome-signup
+- tapOn:
+    id: welcome-signup
+- tapOn:
+    id: signup-submit
+# Name, email, password and both consents are required.
+- assertVisible: "(Escribe un nombre de 1 a 40 caracteres.|Enter a name between 1 and 40 characters.)"
+- assertVisible: "(Escribe un correo válido.|Enter a valid email.)"
+- tapOn:
+    id: signup-name
+- inputText: "E2E Nuevo"
+- tapOn:
+    id: signup-email
+- inputText: "nuevo@e2e.test"
+- tapOn:
+    id: signup-password
+- inputText: "corta"
+- hideKeyboard
+- tapOn:
+    id: signup-submit
+- assertVisible: "(La contraseña no cumple los requisitos.|The password does not meet the requirements.)"
+- tapOn:
+    id: screen-nav
+- assertVisible:
+    id: welcome-signin

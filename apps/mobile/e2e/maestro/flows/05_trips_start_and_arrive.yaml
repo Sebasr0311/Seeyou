@@ -1,0 +1,25 @@
+appId: app.seeyou.mobile
+name: Start a shared trip with a viewer and mark arrival
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: tab-trips
+- tapOn:
+    id: start-trip
+- tapOn:
+    id: trip-mode-walking
+- scrollUntilVisible:
+    element: "Beto E2E"
+- tapOn: "Beto E2E"
+- tapOn:
+    id: confirm-start-trip
+- extendedWaitUntil:
+    visible:
+      id: trip-arrived
+    timeout: 10000
+- tapOn:
+    id: trip-arrived
+- extendedWaitUntil:
+    visible:
+      id: start-trip
+    timeout: 10000

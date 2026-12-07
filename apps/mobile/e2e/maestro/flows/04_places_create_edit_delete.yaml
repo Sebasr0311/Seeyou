@@ -1,0 +1,38 @@
+appId: app.seeyou.mobile
+name: Create, edit and delete a place
+---
+- runFlow: ../subflows/login.yaml
+- tapOn:
+    id: tab-places
+- tapOn:
+    id: add-place
+- runFlow: ../subflows/dismiss-system-dialogs.yaml
+- tapOn:
+    id: place-name
+- inputText: "Casa E2E"
+- hideKeyboard
+- tapOn: "(300 m)"
+- tapOn:
+    id: save-place
+- extendedWaitUntil:
+    visible: "Casa E2E"
+    timeout: 10000
+- tapOn: "Casa E2E"
+- tapOn:
+    id: place-name
+- eraseText: 20
+- inputText: "Casa editada"
+- hideKeyboard
+- tapOn:
+    id: save-place
+- extendedWaitUntil:
+    visible: "Casa editada"
+    timeout: 10000
+- tapOn: "Casa editada"
+- scrollUntilVisible:
+    element: "(Eliminar lugar|Delete place)"
+- tapOn: "(Eliminar lugar|Delete place)"
+- tapOn:
+    text: "(ELIMINAR LUGAR|Eliminar lugar|DELETE PLACE|Delete place)"
+    index: 1
+- assertNotVisible: "Casa editada"

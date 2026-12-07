@@ -1,0 +1,9 @@
+appId: app.seeyou.mobile
+---
+# Android / iOS permission sheets that can appear on first use of a feature.
+- tapOn:
+    text: "(While using the app|Mientras la app está en uso|Allow|Permitir|Only this time|Solo esta vez)"
+    optional: true
+- tapOn:
+    text: "(While using the app|Mientras la app está en uso|Allow|Permitir)"
+    optional: true

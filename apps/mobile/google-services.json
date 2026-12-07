@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "340834023835",
+    "project_id": "seeyou-fc7e3",
+    "storage_bucket": "seeyou-fc7e3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:340834023835:android:e27c11a70d4dffe586493e",
+        "android_client_info": {
+          "package_name": "app.seeyou.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCj426XI_su0Wn9CNCf7N4yue6_KopnX94"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
